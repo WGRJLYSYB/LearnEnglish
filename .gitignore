@@ -1,0 +1,10 @@
+# 依赖与构建产物
+node_modules/
+docs/.vitepress/dist/
+docs/.vitepress/cache/
+
+# 本地环境与编辑器文件
+*.local
+.DS_Store
+Thumbs.db
+*.log

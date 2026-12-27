@@ -1,0 +1,19 @@
+{
+  "name": "english-notes",
+  "version": "0.1.0",
+  "private": true,
+  "description": "纯静态英语学习资料站点：听力、阅读与词汇笔记。",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "docs:dev": "vitepress dev docs",
+    "docs:build": "vitepress build docs",
+    "docs:preview": "vitepress preview docs"
+  },
+  "devDependencies": {
+    "vitepress": "1.6.4",
+    "vue": "^3.5.0"
+  }
+}

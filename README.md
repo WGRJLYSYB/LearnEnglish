@@ -1,0 +1,145 @@
+# 英语学习笔记
+
+一个纯静态的英语学习资料站点：用 Markdown 写笔记，用 VitePress 生成网页，每份资料配套一段 B 站视频。项目不包含服务器、后台接口、数据库或对象存储，构建产物可以直接托管在 Cloudflare Pages。
+
+## 快速开始
+
+环境要求：**Node.js 20 或更高版本**，包管理器使用 npm。
+
+```powershell
+npm install
+npm run docs:dev
+```
+
+终端会输出本地预览地址（默认 `http://localhost:5173/`），修改 `docs/` 下的 Markdown 后页面会热更新。
+
+```powershell
+# 构建静态产物到 docs/.vitepress/dist
+npm run docs:build
+
+# 本地预览构建产物
+npm run docs:preview
+```
+
+## 目录结构
+
+```text
+.
+├── .github/workflows/build.yml   # 每次 push / PR 自动构建检查
+├── docs/
+│   ├── .vitepress/
+│   │   ├── config.mts            # 站点配置：导航、侧边栏、搜索
+│   │   └── theme/
+│   │       ├── index.ts          # 注册全局组件 BiliVideo
+│   │       ├── BiliVideo.vue     # B 站视频嵌入组件
+│   │       └── custom.css        # 站点配色与版式
+│   ├── public/images/            # 图片、favicon 等静态资源
+│   ├── index.md                  # 首页
+│   ├── listening/                # 听力
+│   ├── reading/                  # 阅读
+│   └── vocab/                    # 词汇
+├── .gitignore
+├── .node-version                 # 固定使用 Node 20
+├── package.json
+└── package-lock.json
+```
+
+当前每个栏目都带有一份可直接打开的示例资料：
+
+| 栏目 | 示例路由 |
+| --- | --- |
+| 听力 | `/listening/bugx-s01e02` |
+| 阅读 | `/reading/article-01` |
+| 词汇 | `/vocab/unit-01` |
+
+> 示例资料用于初始化，视频统一使用需求文档里的演示 BV 号，正文是通用的学习方法或原创示例短文。上线前请替换成自己的学习资料与真实配套视频。
+
+## 写一份新资料
+
+1. 在对应栏目下新建 Markdown 文件，文件名使用**小写英文、数字和连字符**，例如 `docs/listening/lesson-02.md`。其访问路径就是 `/listening/lesson-02`。
+2. 在文件顶部写 frontmatter，至少包含 `title`，建议同时写 `description`。
+3. 用 `<BiliVideo>` 嵌入配套视频，再写正文笔记。
+4. 在 `docs/.vitepress/config.mts` 对应栏目的 `sidebar` 中追加一项（侧边栏是手动维护的）。
+5. 如果栏目首页需要展示入口，在栏目 `index.md` 的卡片列表里补一张卡片。
+
+最小资料模板：
+
+```md
+---
+title: 资料标题
+description: 用一句话说明这份资料学什么。
+---
+
+# 资料标题
+
+正文讲解、例句和笔记……
+
+<BiliVideo bvid="BV1pTUEzcEYD" :page="2" :loop="true" :duration="2197" />
+
+继续的正文内容……
+```
+
+图片统一放到 `docs/public/images/`，在 Markdown 中用绝对路径引用，例如 `![图示](/images/example.png)`。
+
+## BiliVideo 组件
+
+组件已全局注册，在任意 Markdown 中直接使用，无需手动 import。
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `bvid` | `String`，必填 | — | B 站视频 BV 号，例如 `BV1pTUEzcEYD` |
+| `page` | `Number` / `String` | `1` | 分 P 序号 |
+| `autoplay` | `Boolean` | `false` | 请求自动播放；是否生效取决于浏览器策略 |
+| `danmaku` | `Boolean` | `false` | 是否默认开启弹幕 |
+| `loop` | `Boolean` | `false` | 是否启用计时循环 |
+| `duration` | `Number` | `0` | 视频时长（秒）；`loop` 为 `true` 时必须提供正数 |
+
+实现要点：
+
+- iframe 地址由组件统一拼成 `https://player.bilibili.com/player.html?...`，不依赖页面当前协议。
+- 外层容器用 `padding-top: 56.25%` 留出 16:9 比例，iframe 绝对定位铺满，窄屏不会横向溢出。
+- iframe 带有 `allow="fullscreen; accelerometer; gyroscope; picture-in-picture"`，移动端可以正常进入全屏。
+- 开启 `loop` 后，组件在挂载（或参数变更）时开始计时，时长到达 `duration + 2 秒` 后重新挂载 iframe 并开始下一轮计时；不播放时计时仍会进行。
+- `loop` 为 `true` 但 `duration` 无效时，组件会在控制台告警并退化为不循环。
+
+### 已知限制
+
+- **循环是近似的**：B 站 iframe 属于跨域文档，外层 JavaScript 无法获取其中的 `<video>`，也无法监听 `ended` 事件或读取播放进度。计时重载在用户拖动进度条、暂停、切走标签页或网络缓冲时会产生偏差。若需要精确的无缝循环，只能使用浏览器扩展或油猴脚本在 iframe 内部操作，不属于本站范围。
+- **自动播放受浏览器策略限制**：`autoplay` 可能需要静音或用户手势才会生效。
+- **不要抓取带签名的视频直链**：B 站签名地址会过期，只适合用 iframe 嵌入。
+
+## 部署到 Cloudflare Pages
+
+1. 把本仓库推送到 GitHub（见下一节）。
+2. 打开 Cloudflare Dashboard → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**，授权时只选择这个仓库。
+3. 按下表填写构建配置并保存部署：
+
+   | 配置项 | 值 |
+   | --- | --- |
+   | Framework preset | VitePress |
+   | Build command | `npm run docs:build` |
+   | Build output directory | `docs/.vitepress/dist` |
+   | 环境变量 | `NODE_VERSION=20` |
+
+4. 首次部署完成后会得到 `xxx.pages.dev` 域名。之后每次 `git push` 到 `main`，Cloudflare Pages 会自动拉取、构建并上线。
+
+> 一定要显式设置 `NODE_VERSION=20`。较旧的 Node 版本无法满足新版 VitePress 依赖的 esbuild，构建可能直接失败。
+
+## 推送到 GitHub
+
+本地 Git 仓库已经初始化，默认分支为 `main`。创建 GitHub 仓库（建议设为 Private，不要勾选自动生成 README、`.gitignore` 或 License，以免首次推送冲突）后执行：
+
+```powershell
+git remote add origin https://github.com/<你的用户名>/<仓库名>.git
+git push -u origin main
+```
+
+也可以使用 GitHub CLI 创建并推送仓库，例如 `gh repo create <仓库名> --private --source . --remote origin --push`。仓库内的 GitHub Actions 工作流 `Build site` 会在每次 push 和 PR 时用 Node 20 执行 `npm ci` 与 `npm run docs:build`，只做构建检查，不负责部署。
+
+## 新增栏目
+
+1. 在 `docs/` 下创建新目录，例如 `grammar/`，并添加 `index.md` 与资料文件。
+2. 在 `config.mts` 的 `nav` 增加顶部导航项，在 `sidebar` 增加对应路由前缀的分组。
+3. 如果首页需要入口，可在 `docs/index.md` 的 `features` 中追加一项。
+
+全站没有后端、API、数据库、对象存储依赖；运行和构建只需要 Node.js 与 npm。
