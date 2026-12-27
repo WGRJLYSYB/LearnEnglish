@@ -1,16 +1,17 @@
 ---
 title: 阅读
 description: 读一篇短文，积累几个表达，练习在语境中理解词义和句子。
+order: -1
 ---
 
-<p class="material-kicker">READING · 阅读</p>
-
 # 阅读
+
+<p class="material-kicker">READING · 阅读</p>
 
 读一点英文，不必等到“词汇量够了”才开始。先理解作者想说什么，再回头处理那些绊住你的词和句子。
 
 <div class="material-grid">
-  <a class="material-card" href="/reading/article-01">
+  <a class="material-card" href="/reading/01-article-01">
     <span class="material-card__tag">示例资料 · 短文精读</span>
     <span class="material-card__title">The Quiet Power of a Daily Review</span>
     <span class="material-card__desc">为什么每天几分钟的复盘，能让下一次学习更容易开始？读一篇约 230 词的英文短文，积累 7 个表达。</span>

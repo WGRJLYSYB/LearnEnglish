@@ -3,9 +3,9 @@ title: The Quiet Power of a Daily Review
 description: 一篇关于每日复盘的英文短文：为什么几分钟的记录，能让下一次学习更容易开始。
 ---
 
-<p class="material-kicker">阅读 · 示例资料</p>
-
 # The Quiet Power of a Daily Review
+
+<p class="material-kicker">阅读 · 示例资料</p>
 
 > [!TIP] 示例说明
 > 下文是一篇为站点初始化而写的原创短文，视频使用需求文档中的演示 BV 号，仅用于展示配套视频的位置。替换成自己的资料时，保留 frontmatter 与 `<BiliVideo>` 即可。
@@ -66,4 +66,4 @@ There is a quiet power in such a ritual. One review will not change much. But a 
 ## 下一步
 
 - 回到[听力栏目](../listening/index.md)，用三遍精听法练一段视频。
-- 到[词汇 Unit 01](../vocab/unit-01.md)把这篇文章里的关键词串起来复习。
+- 到[词汇 Unit 01](../vocab/01-unit-01.md)把这篇文章里的关键词串起来复习。

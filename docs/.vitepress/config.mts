@@ -1,6 +1,8 @@
 import { defineConfig } from 'vitepress'
+import type { DefaultTheme } from 'vitepress'
+import { withSidebar } from 'vitepress-sidebar'
 
-export default defineConfig({
+const vitePressOptions = {
   lang: 'zh-CN',
   title: '英语学习笔记',
   titleTemplate: ':title | 英语学习笔记',
@@ -22,35 +24,6 @@ export default defineConfig({
       { text: '阅读', link: '/reading/', activeMatch: '^/reading/' },
       { text: '词汇', link: '/vocab/', activeMatch: '^/vocab/' },
     ],
-    sidebar: {
-      '/listening/': [
-        {
-          text: '听力',
-          items: [
-            { text: '栏目概览', link: '/listening/' },
-            { text: '看美剧学英语 · S01E02', link: '/listening/bugx-s01e02' },
-          ],
-        },
-      ],
-      '/reading/': [
-        {
-          text: '阅读',
-          items: [
-            { text: '栏目概览', link: '/reading/' },
-            { text: '阅读示例 · Daily Review', link: '/reading/article-01' },
-          ],
-        },
-      ],
-      '/vocab/': [
-        {
-          text: '词汇',
-          items: [
-            { text: '栏目概览', link: '/vocab/' },
-            { text: '词汇示例 · Unit 01', link: '/vocab/unit-01' },
-          ],
-        },
-      ],
-    },
     search: {
       provider: 'local',
       options: {
@@ -78,8 +51,8 @@ export default defineConfig({
       },
     },
     outline: {
-      level: [2, 3],
-      label: '本页目录',
+      level: [2, 6],
+      label: '页面导航',
     },
     docFooter: {
       prev: '上一篇',
@@ -93,4 +66,51 @@ export default defineConfig({
       copyright: '英语学习笔记',
     },
   },
+}
+
+const configWithSidebar = withSidebar(vitePressOptions, {
+  scanStartPath: 'docs',
+  resolvePath: '/',
+  useTitleFromFileHeading: true,
+  useTitleFromFrontmatter: true,
+  useFolderTitleFromIndexFile: true,
+  collapsed: true,
+  hyphenToSpace: true,
+  includeRootIndexFile: true,
+  includeFolderIndexFile: true,
+  sortMenusByFrontmatterOrder: true,
+  // vitepress-sidebar 1.41.1 没有 sortMenusByFileOrderWithoutOrder 这个选项。
+  // 未写 frontmatter.order 的文件默认取 0，并保持按文件名（含两位数字前缀）排序，
+  // 所以这里用插件实际支持的选项就能达到“有 order 用 order，没有则按文件名”的效果。
 })
+
+/**
+ * 修正自动侧边栏的相对链接。
+ *
+ * vitepress-sidebar 1.41.1 会把根首页输出为 `index.md`，把栏目首页输出为
+ * `listening/`，资料页也输出为 `listening/02-...` 这样的相对地址。放在子页面里时，
+ * 前两者会被解析到错误位置，资料链接也会让 VitePress 无法匹配当前页面的高亮状态。
+ * 这里统一改为站点绝对路径：`/`、`/listening/`、`/listening/02-...`。
+ */
+function normalizeSidebarLinks(items: DefaultTheme.SidebarItem[]): DefaultTheme.SidebarItem[] {
+  return items.map((item) => {
+    let link = item.link
+    if (link === 'index.md') link = '/'
+    else if (link?.endsWith('/index.md')) link = `/${link.slice(0, -'index.md'.length)}`
+    else if (link && !link.startsWith('/') && !link.startsWith('#') && !/^[a-z][a-z\d+.-]*:/i.test(link)) {
+      link = `/${link}`
+    }
+
+    return {
+      ...item,
+      ...(link ? { link } : {}),
+      ...(item.items ? { items: normalizeSidebarLinks(item.items) } : {}),
+    }
+  })
+}
+
+if (Array.isArray(configWithSidebar.themeConfig?.sidebar)) {
+  configWithSidebar.themeConfig.sidebar = normalizeSidebarLinks(configWithSidebar.themeConfig.sidebar)
+}
+
+export default defineConfig(configWithSidebar)

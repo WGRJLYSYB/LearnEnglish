@@ -3,6 +3,7 @@ layout: home
 title: 英语学习笔记
 titleTemplate: false
 description: 把 Markdown 学习资料与 B 站视频放在一起：听力、阅读、词汇，每天进步一点。
+order: -2
 hero:
   name: 英语学习笔记
   text: 每天一点，听懂、读懂、记住

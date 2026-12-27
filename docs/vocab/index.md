@@ -1,16 +1,17 @@
 ---
 title: 词汇
 description: 按主题整理高频词，用发音、搭配和例句一起记住。
+order: -1
 ---
 
-<p class="material-kicker">VOCABULARY · 词汇</p>
-
 # 词汇
+
+<p class="material-kicker">VOCABULARY · 词汇</p>
 
 单词不是孤立的。把发音、释义、搭配和例句放在一起记，下次在听力或阅读里遇见它时，你才认得出、用得上。
 
 <div class="material-grid">
-  <a class="material-card" href="/vocab/unit-01">
+  <a class="material-card" href="/vocab/01-unit-01">
     <span class="material-card__tag">示例资料 · 主题词表</span>
     <span class="material-card__title">Unit 01 · Learning &amp; Growth</span>
     <span class="material-card__desc">十个与学习和成长有关的高频词，配英式发音、常用搭配和例句，最后用五道小题自测。</span>

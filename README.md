@@ -2,6 +2,8 @@
 
 一个纯静态的英语学习资料站点：用 Markdown 写笔记，用 VitePress 生成网页，每份资料配套一段 B 站视频。项目不包含服务器、后台接口、数据库或对象存储，构建产物可以直接托管在 Cloudflare Pages。
 
+侧边栏由 `vitepress-sidebar` 自动扫描 `docs/` 生成，新增学习资料时**不需要修改任何配置**。
+
 ## 快速开始
 
 环境要求：**Node.js 20 或更高版本**，包管理器使用 npm。
@@ -28,7 +30,7 @@ npm run docs:preview
 ├── .github/workflows/build.yml   # 每次 push / PR 自动构建检查
 ├── docs/
 │   ├── .vitepress/
-│   │   ├── config.mts            # 站点配置：导航、侧边栏、搜索
+│   │   ├── config.mts            # 站点配置：导航、自动侧边栏、搜索
 │   │   └── theme/
 │   │       ├── index.ts          # 注册全局组件 BiliVideo
 │   │       ├── BiliVideo.vue     # B 站视频嵌入组件
@@ -36,31 +38,58 @@ npm run docs:preview
 │   ├── public/images/            # 图片、favicon 等静态资源
 │   ├── index.md                  # 首页
 │   ├── listening/                # 听力
+│   │   ├── index.md
+│   │   ├── 01-bugx-s01e01.md
+│   │   ├── 02-bugx-s01e02.md
+│   │   └── 03-bugx-s01e03.md
 │   ├── reading/                  # 阅读
+│   │   ├── index.md
+│   │   └── 01-article-01.md
 │   └── vocab/                    # 词汇
+│       ├── index.md
+│       └── 01-unit-01.md
 ├── .gitignore
 ├── .node-version                 # 固定使用 Node 20
 ├── package.json
 └── package-lock.json
 ```
 
-当前每个栏目都带有一份可直接打开的示例资料：
+当前示例资料路由：
 
-| 栏目 | 示例路由 |
+| 栏目 | 示例资料路由 |
 | --- | --- |
-| 听力 | `/listening/bugx-s01e02` |
-| 阅读 | `/reading/article-01` |
-| 词汇 | `/vocab/unit-01` |
+| 听力 | `/listening/01-bugx-s01e01`、`/listening/02-bugx-s01e02`、`/listening/03-bugx-s01e03` |
+| 阅读 | `/reading/01-article-01` |
+| 词汇 | `/vocab/01-unit-01` |
 
-> 示例资料用于初始化，视频统一使用需求文档里的演示 BV 号，正文是通用的学习方法或原创示例短文。上线前请替换成自己的学习资料与真实配套视频。
+> 示例资料用于演示排版与自动排序。其中 `01-bugx-s01e01.md`、`03-bugx-s01e03.md` 是为演示两位数字前缀排序而补充的占位页；所有示例视频统一使用需求文档里的演示 BV 号。上线前请替换成自己的学习资料与真实配套视频。
 
-## 写一份新资料
+## 新增学习资料
 
-1. 在对应栏目下新建 Markdown 文件，文件名使用**小写英文、数字和连字符**，例如 `docs/listening/lesson-02.md`。其访问路径就是 `/listening/lesson-02`。
-2. 在文件顶部写 frontmatter，至少包含 `title`，建议同时写 `description`。
-3. 用 `<BiliVideo>` 嵌入配套视频，再写正文笔记。
-4. 在 `docs/.vitepress/config.mts` 对应栏目的 `sidebar` 中追加一项（侧边栏是手动维护的）。
-5. 如果栏目首页需要展示入口，在栏目 `index.md` 的卡片列表里补一张卡片。
+### 1. 新增流程（三步）
+
+1. 在对应分类目录（`docs/listening/`、`docs/reading/`、`docs/vocab/` 等）下新建一个 `.md` 文件。
+2. 文件名加两位数字前缀控制排序，例如 `04-bugx-s01e04.md`；使用英文小写与连字符，不用中文和空格。
+3. 完成后提交并 `git push`，Cloudflare Pages 自动构建上线。**无需修改任何配置文件**，侧边栏会自动收录新资料并按前缀排序。
+
+> 栏目首页里的推荐卡片只用于首页展示，可以按需补充；即使不改卡片，新资料也会自动出现在侧边栏。
+
+### 2. Markdown 内容规范
+
+- Frontmatter 下面的正文第一行写一个 `#`（h1）作为页面标题，它会被自动提取为侧边栏标题。若同时写了 Frontmatter 的 `title`，以 `title` 为准。
+- 正文小节从 `##`（h2）开始，逐级使用 `###`、`####`，不要从 h1 直接跳到 `####`，否则右侧「页面导航」大纲可能不显示。
+- 同一层级的小节标题少于 2 个时，右侧目录（TOC）会自动隐藏，这属于 VitePress 的正常行为。
+- 需要自定义侧边栏标题或排序时，用 Frontmatter 覆盖：
+
+```yaml
+---
+title: 显示在侧边栏的标题
+order: 5
+---
+```
+
+- `order` 按数值升序排列，数值越小越靠前；未写 `order` 的资料按 `0` 处理，同级资料再按文件名排序。各栏目 `index.md` 使用了 `order: -1`，因此会排在本栏资料之前。
+- `hyphenToSpace` 已开启，没有写 `title` 也没有 h1 时，文件名里的连字符会转成空格显示；不过学习资料仍应保留 h1，方便阅读和抽取标题。
 
 最小资料模板：
 
@@ -81,9 +110,29 @@ description: 用一句话说明这份资料学什么。
 
 图片统一放到 `docs/public/images/`，在 Markdown 中用绝对路径引用，例如 `![图示](/images/example.png)`。
 
-## BiliVideo 组件
+### 3. 视频引用写法
 
-组件已全局注册，在任意 Markdown 中直接使用，无需手动 import。
+组件已全局注册，在 Markdown 中直接写：
+
+```html
+<BiliVideo bvid="BV1pTUEzcEYD" :page="2" />
+```
+
+完整参数与循环说明见下方「BiliVideo 组件」。视频上传到 B 站，只嵌入 iframe，不要把视频文件放进仓库。
+
+### 4. 目录深度约定
+
+物理目录不超过 3 层。新增分类时，在 `docs/` 下建一级目录并配一个 `index.md` 作为栏目落地页；具体的资料文件直接放在该分类目录下，或按需要放进它的子目录。
+
+## 自动侧边栏说明
+
+- 自动侧边栏由 `docs/.vitepress/config.mts` 中的 `withSidebar(...)` 生成，原来的手写 `sidebar` 数组已经移除。
+- 扫描范围是 `docs/`，顶部导航 `nav` 仍然是手动维护的：在已有栏目下新增资料不需要改 `nav`；新增整个栏目时，除了新建目录和 `index.md`，还需要在 `nav` 里增加一个入口。
+- 侧边栏标题的优先级为 Frontmatter `title` → 正文 h1 → 文件名；栏目的分组标题取该目录 `index.md` 的标题。
+- 同级文件按两位数字前缀排序，例如 `01-…` → `02-…` → `03-…`；目录也支持继续嵌套。
+- 新增资料时只写 Markdown 文件并 `git push` 即可，不要再去 `config.mts` 里手写 `sidebar` 条目。
+
+## BiliVideo 组件
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -135,11 +184,5 @@ git push -u origin main
 ```
 
 也可以使用 GitHub CLI 创建并推送仓库，例如 `gh repo create <仓库名> --private --source . --remote origin --push`。仓库内的 GitHub Actions 工作流 `Build site` 会在每次 push 和 PR 时用 Node 20 执行 `npm ci` 与 `npm run docs:build`，只做构建检查，不负责部署。
-
-## 新增栏目
-
-1. 在 `docs/` 下创建新目录，例如 `grammar/`，并添加 `index.md` 与资料文件。
-2. 在 `config.mts` 的 `nav` 增加顶部导航项，在 `sidebar` 增加对应路由前缀的分组。
-3. 如果首页需要入口，可在 `docs/index.md` 的 `features` 中追加一项。
 
 全站没有后端、API、数据库、对象存储依赖；运行和构建只需要 Node.js 与 npm。
